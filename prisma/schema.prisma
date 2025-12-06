@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  password     String
+  display_name String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  messages     ChatMessage[]
+}
+
+model Product {
+  id                 String   @id @default(uuid())
+  name               String
+  bank               String
+  type               String   // 'personal', 'education', etc.
+  rate_apr           Decimal
+  min_income         Decimal
+  min_credit_score   Int
+  tenure_min_months  Int      @default(6)
+  tenure_max_months  Int      @default(60)
+  processing_fee_pct Decimal  @default(0)
+  prepayment_allowed Boolean  @default(true)
+  disbursal_speed    String   @default("standard")
+  docs_level         String   @default("standard")
+  summary            String?
+  faq                Json     @default("[]")
+  terms              Json     @default("{}")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  messages           ChatMessage[]
+}
+
+model ChatMessage {
+  id         String   @id @default(uuid())
+  userId     String?  // Optional for now if we allow guest chats or simplify
+  user       User?    @relation(fields: [userId], references: [id])
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+  role       String   // 'user', 'assistant'
+  content    String
+  createdAt  DateTime @default(now())
+}
