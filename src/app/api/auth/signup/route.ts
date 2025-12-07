@@ -1,0 +1,44 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { createSession, hashPassword } from '@/lib/auth';
+import { z } from 'zod';
+
+const signupSchema = z.object({
+    email: z.string().email(),
+    password: z.string().min(6),
+    display_name: z.string().optional(),
+});
+
+export async function POST(request: Request) {
+    try {
+        const body = await request.json();
+        const { email, password, display_name } = signupSchema.parse(body);
+
+        const existingUser = await prisma.user.findUnique({
+            where: { email },
+        });
+
+        if (existingUser) {
+            return NextResponse.json({ error: 'User already exists' }, { status: 400 });
+        }
+
+        const hashedPassword = await hashPassword(password);
+        const user = await prisma.user.create({
+            data: {
+                email,
+                password: hashedPassword,
+                display_name: display_name || email.split('@')[0],
+                role: 'USER',
+            },
+        });
+
+        await createSession(user.id, user.role);
+
+        return NextResponse.json({ success: true, user: { id: user.id, email: user.email, role: user.role } });
+    } catch (error) {
+        if (error instanceof z.ZodError) {
+            return NextResponse.json({ error: error.errors }, { status: 400 });
+        }
+        return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
+    }
+}
