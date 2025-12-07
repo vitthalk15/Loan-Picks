@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client'
+import { PrismaClient, Prisma } from '@prisma/client'
 import { MOCK_PRODUCTS } from '../src/lib/mock-data'
 
 const prisma = new PrismaClient()
@@ -27,8 +27,8 @@ async function main() {
                 disbursal_speed: product.disbursal_speed,
                 docs_level: product.docs_level,
                 summary: product.summary || null,
-                faq: product.faq || [],
-                terms: product.terms || {},
+                faq: (product.faq || []) as Prisma.InputJsonValue,
+                terms: {} as Prisma.InputJsonValue,
             },
         })
     }
