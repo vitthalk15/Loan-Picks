@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { MOCK_PRODUCTS } from '@/lib/mock-data';
 import { z } from 'zod';
+import { Product } from '@/types';
 
 const filterSchema = z.object({
     search: z.string().optional(),
@@ -60,7 +61,13 @@ export async function GET(request: Request) {
             if (validFilters.min_credit_score) where.min_credit_score = { lte: validFilters.min_credit_score };
             if (validFilters.max_apr) where.rate_apr = { lte: validFilters.max_apr };
 
-            const products = await prisma.product.findMany({ where });
+            const dbProducts = await prisma.product.findMany({ where });
+            const products: Product[] = dbProducts.map(p => ({
+                ...p,
+                rate_apr: p.rate_apr.toString(),
+                min_income: Number(p.min_income),
+                processing_fee_pct: p.processing_fee_pct.toString(),
+            })) as Product[];
             return NextResponse.json(products);
         } catch (dbError) {
             console.error("Database query failed:", dbError);

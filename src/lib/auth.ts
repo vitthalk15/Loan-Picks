@@ -24,7 +24,7 @@ export async function decrypt(input: string): Promise<{ userId: string; role: st
         const { payload } = await jwtVerify(input, key, {
             algorithms: ['HS256'],
         });
-        return payload;
+        return payload as { userId: string; role: string; expires: number };
     } catch (error) {
         return null;
     }

@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -10,13 +10,16 @@ import { toast } from 'sonner';
 import { Trash2, Loader2 } from 'lucide-react';
 import { Product } from '@/types';
 
-export default function EditProductPage({ params }: { params: { product_id: string } }) {
+export default function EditProductPage() {
     const router = useRouter();
+    const params = useParams();
+    const productId = params.product_id as string;
     const [loading, setLoading] = useState(true);
     const [product, setProduct] = useState<Product | null>(null);
 
     useEffect(() => {
-        fetch(`/api/products/${params.product_id}`)
+        if (!productId) return;
+        fetch(`/api/products/${productId}`)
             .then(res => {
                 if (!res.ok) throw new Error("Not found");
                 return res.json();
@@ -29,7 +32,7 @@ export default function EditProductPage({ params }: { params: { product_id: stri
                 toast.error("Product not found");
                 router.push('/admin/products');
             });
-    }, [params.product_id, router]);
+    }, [productId, router]);
 
     async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -41,7 +44,7 @@ export default function EditProductPage({ params }: { params: { product_id: stri
         });
 
         try {
-            const res = await fetch(`/api/products/${params.product_id}`, {
+            const res = await fetch(`/api/products/${productId}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(data),
@@ -62,7 +65,7 @@ export default function EditProductPage({ params }: { params: { product_id: stri
     async function onDelete() {
         if (!confirm("Are you sure?")) return;
         try {
-            const res = await fetch(`/api/products/${params.product_id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/products/${productId}`, { method: 'DELETE' });
             if (!res.ok) throw new Error('Failed to delete');
             toast.success("Product deleted");
             router.push('/admin/products');

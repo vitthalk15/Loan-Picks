@@ -82,7 +82,12 @@ export function GlobalChat() {
             uniqueSuggestions.push(...remaining);
         }
 
-        const shuffled = [...uniqueSuggestions].sort(() => 0.5 - Math.random());
+        const shuffled = [...uniqueSuggestions];
+        const seed = messages.length;
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = (seed + i) % (i + 1);
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
         return shuffled.slice(0, 2);
     }, [messages]);
 
@@ -142,7 +147,7 @@ export function GlobalChat() {
                 "Your credit score looks good for most personal loans.",
                 "I'm here to assist you with any questions about our dashboard."
             ];
-            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            const randomResponse = responses[messages.length % responses.length];
 
             setMessages(prev => [...prev, { role: 'assistant', content: randomResponse }]);
             setLoading(false);
@@ -190,7 +195,7 @@ export function GlobalChat() {
                                     <Bot className="h-8 w-8" style={{ color: 'hsl(var(--primary))', opacity: 1 }} />
                                 </div>
                                 <div className="space-y-2" style={{ opacity: 1 }}>
-                                    <p className="text-base font-semibold" style={{ opacity: 1, color: 'hsl(var(--foreground))' }}>Hi! I'm your global assistant.</p>
+                                    <p className="text-base font-semibold" style={{ opacity: 1, color: 'hsl(var(--foreground))' }}>Hi! I&apos;m your global assistant.</p>
                                     <p className="text-sm max-w-[200px]" style={{ opacity: 1, color: 'hsl(var(--foreground))' }}>Ask me about loans, rates, or how to use this dashboard.</p>
                                 </div>
                             </div>

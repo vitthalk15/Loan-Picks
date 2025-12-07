@@ -1,7 +1,7 @@
-
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { MOCK_PRODUCTS } from '@/lib/mock-data';
+import { Product } from '@/types';
 
 export async function GET() {
     try {
@@ -9,11 +9,17 @@ export async function GET() {
             if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('user:password')) {
                 throw new Error("No DB");
             }
-            const products = await prisma.product.findMany({
+            const dbProducts = await prisma.product.findMany({
                 orderBy: { rate_apr: 'asc' },
                 take: 5
             });
-            if (products.length > 0) {
+            if (dbProducts.length > 0) {
+                const products: Product[] = dbProducts.map(p => ({
+                    ...p,
+                    rate_apr: p.rate_apr.toString(),
+                    min_income: Number(p.min_income),
+                    processing_fee_pct: p.processing_fee_pct.toString(),
+                })) as Product[];
                 return NextResponse.json(products);
             }
             throw new Error("No products in DB");

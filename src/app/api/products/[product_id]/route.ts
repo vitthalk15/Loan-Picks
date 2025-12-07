@@ -1,18 +1,27 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
+import { Product } from '@/types';
 
 export async function GET(
     request: Request,
-    { params }: { params: { product_id: string } }
+    { params }: { params: Promise<{ product_id: string }> }
 ) {
     try {
-        const product = await prisma.product.findUnique({
-            where: { id: params.product_id },
+        const { product_id } = await params;
+        const dbProduct = await prisma.product.findUnique({
+            where: { id: product_id },
         });
 
-        if (!product) {
+        if (!dbProduct) {
             return NextResponse.json({ error: 'Product not found' }, { status: 404 });
         }
+
+        const product: Product = {
+            ...dbProduct,
+            rate_apr: dbProduct.rate_apr.toString(),
+            min_income: Number(dbProduct.min_income),
+            processing_fee_pct: dbProduct.processing_fee_pct.toString(),
+        } as Product;
 
         return NextResponse.json(product);
     } catch (error) {
@@ -22,12 +31,13 @@ export async function GET(
 
 export async function PUT(
     request: Request,
-    { params }: { params: { product_id: string } }
+    { params }: { params: Promise<{ product_id: string }> }
 ) {
     try {
+        const { product_id } = await params;
         const body = await request.json();
-        const product = await prisma.product.update({
-            where: { id: params.product_id },
+        const dbProduct = await prisma.product.update({
+            where: { id: product_id },
             data: {
                 ...body,
                 rate_apr: body.rate_apr ? parseFloat(body.rate_apr) : undefined,
@@ -35,6 +45,13 @@ export async function PUT(
                 min_credit_score: body.min_credit_score ? parseInt(body.min_credit_score) : undefined,
             },
         });
+
+        const product: Product = {
+            ...dbProduct,
+            rate_apr: dbProduct.rate_apr.toString(),
+            min_income: Number(dbProduct.min_income),
+            processing_fee_pct: dbProduct.processing_fee_pct.toString(),
+        } as Product;
 
         return NextResponse.json(product);
     } catch (error) {
@@ -44,11 +61,12 @@ export async function PUT(
 
 export async function DELETE(
     request: Request,
-    { params }: { params: { product_id: string } }
+    { params }: { params: Promise<{ product_id: string }> }
 ) {
     try {
+        const { product_id } = await params;
         await prisma.product.delete({
-            where: { id: params.product_id },
+            where: { id: product_id },
         });
 
         return NextResponse.json({ success: true });

@@ -17,6 +17,7 @@ let prisma: PrismaClient | {
 };
 
 try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { PrismaClient } = require('@prisma/client');
     prisma = new PrismaClient();
 } catch (e) {

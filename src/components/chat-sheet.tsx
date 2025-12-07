@@ -210,7 +210,7 @@ export function ChatSheet({ product }: { product: Product }) {
                                     <Bot className="h-8 w-8" style={{ color: 'hsl(var(--primary))', opacity: 1 }} />
                                 </div>
                                 <div className="space-y-2" style={{ opacity: 1 }}>
-                                    <p className="text-base font-semibold" style={{ opacity: 1, color: 'hsl(var(--foreground))' }}>Hi! I'm your AI loan assistant.</p>
+                                    <p className="text-base font-semibold" style={{ opacity: 1, color: 'hsl(var(--foreground))' }}>Hi! I&apos;m your AI loan assistant.</p>
                                     <p className="text-sm" style={{ opacity: 1, color: 'hsl(var(--foreground))' }}>Ask me anything about</p>
                                     <p className="text-lg font-bold bg-gradient-to-r from-purple-600/80 to-pink-600/60 bg-clip-text text-transparent" style={{ opacity: 1 }}>{product.name}</p>
                                 </div>

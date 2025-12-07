@@ -63,9 +63,17 @@ async function getProduct(productId: string): Promise<Product | null> {
     let product: Product | null = null;
     try {
         if (process.env.DATABASE_URL && !process.env.DATABASE_URL.includes('user:password')) {
-            product = await prisma.product.findUnique({
+            const dbProduct = await prisma.product.findUnique({
                 where: { id: productId }
             });
+            if (dbProduct) {
+                product = {
+                    ...dbProduct,
+                    rate_apr: dbProduct.rate_apr.toString(),
+                    min_income: Number(dbProduct.min_income),
+                    processing_fee_pct: dbProduct.processing_fee_pct.toString(),
+                } as Product;
+            }
         }
     } catch (e) {
     }
