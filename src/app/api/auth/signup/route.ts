@@ -41,22 +41,36 @@ export async function POST(request: Request) {
 
             return NextResponse.json({ success: true, user: { id: user.id, email: user.email, role: user.role } });
         } catch (dbError) {
-            console.error('Database error in signup:', dbError);
+            const errorDetails = dbError instanceof Error ? {
+                message: dbError.message,
+                name: dbError.name,
+                stack: dbError.stack
+            } : dbError;
+            console.error('Database error in signup:', JSON.stringify(errorDetails, null, 2));
+            
             if (dbError && typeof dbError === 'object' && 'code' in dbError) {
                 if (dbError.code === 'P2002') {
                     return NextResponse.json({ error: 'User already exists' }, { status: 400 });
                 }
-                if (dbError.code === 'P1001' || dbError.code === 'P1000') {
+                if (dbError.code === 'P1001' || dbError.code === 'P1000' || dbError.code === 'P1003') {
                     return NextResponse.json({ 
-                        error: 'Database connection failed. Please check your DATABASE_URL and ensure connection pooling is enabled for Supabase.' 
+                        error: 'Database connection failed. Please update DATABASE_URL in Vercel to use connection pooling (port 6543). See SUPABASE_SETUP.md for instructions.' 
                     }, { status: 503 });
                 }
             }
-            const errorMessage = dbError instanceof Error ? dbError.message : 'Database connection failed';
-            console.error('Full error:', errorMessage);
+            
+            const errorMessage = dbError instanceof Error ? dbError.message : String(dbError);
+            console.error('Full error details:', {
+                error: errorMessage,
+                hasDatabaseUrl: !!process.env.DATABASE_URL,
+                databaseUrlPreview: process.env.DATABASE_URL ? 
+                    process.env.DATABASE_URL.substring(0, 30) + '...' : 'not set',
+                usesPooling: process.env.DATABASE_URL?.includes('6543') || process.env.DATABASE_URL?.includes('pgbouncer')
+            });
+            
             return NextResponse.json({ 
                 error: 'Database connection failed',
-                details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+                hint: 'Check Vercel function logs for details. Ensure DATABASE_URL uses connection pooling (port 6543).'
             }, { status: 503 });
         }
     } catch (error) {
