@@ -31,7 +31,19 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: true, user: { id: user.id, email: user.email, role: user.role } });
         } catch (dbError) {
             console.error('Database error in login:', dbError);
-            return NextResponse.json({ error: 'Database connection failed' }, { status: 503 });
+            if (dbError && typeof dbError === 'object' && 'code' in dbError) {
+                if (dbError.code === 'P1001' || dbError.code === 'P1000') {
+                    return NextResponse.json({ 
+                        error: 'Database connection failed. Please check your DATABASE_URL and ensure connection pooling is enabled for Supabase.' 
+                    }, { status: 503 });
+                }
+            }
+            const errorMessage = dbError instanceof Error ? dbError.message : 'Database connection failed';
+            console.error('Full error:', errorMessage);
+            return NextResponse.json({ 
+                error: 'Database connection failed',
+                details: process.env.NODE_ENV === 'development' ? errorMessage : undefined
+            }, { status: 503 });
         }
     } catch (error) {
         if (error instanceof z.ZodError) {
