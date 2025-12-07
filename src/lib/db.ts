@@ -19,20 +19,22 @@ let prisma: PrismaClient | {
 try {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { PrismaClient } = require('@prisma/client');
-    prisma = new PrismaClient();
+    prisma = new PrismaClient({
+        log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
+    });
 } catch (e) {
     console.warn("Prisma Client failed to load. Using Stub.", e);
     prisma = {
         product: {
             findMany: async () => [],
             findUnique: async () => null,
-            create: async () => ({}),
-            update: async () => ({}),
-            delete: async () => ({}),
+            create: async () => { throw new Error('Database not configured'); },
+            update: async () => { throw new Error('Database not configured'); },
+            delete: async () => { throw new Error('Database not configured'); },
         },
         user: {
             findUnique: async () => null,
-            create: async () => ({}),
+            create: async () => { throw new Error('Database not configured'); },
         },
         $connect: async () => { },
         $disconnect: async () => { },

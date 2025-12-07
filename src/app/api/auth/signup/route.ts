@@ -14,31 +14,44 @@ export async function POST(request: Request) {
         const body = await request.json();
         const { email, password, display_name } = signupSchema.parse(body);
 
-        const existingUser = await prisma.user.findUnique({
-            where: { email },
-        });
-
-        if (existingUser) {
-            return NextResponse.json({ error: 'User already exists' }, { status: 400 });
+        if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('user:password')) {
+            return NextResponse.json({ error: 'Database not configured' }, { status: 503 });
         }
 
-        const hashedPassword = await hashPassword(password);
-        const user = await prisma.user.create({
-            data: {
-                email,
-                password: hashedPassword,
-                display_name: display_name || email.split('@')[0],
-                role: 'USER',
-            },
-        });
+        try {
+            const existingUser = await prisma.user.findUnique({
+                where: { email },
+            });
 
-        await createSession(user.id, user.role);
+            if (existingUser) {
+                return NextResponse.json({ error: 'User already exists' }, { status: 400 });
+            }
 
-        return NextResponse.json({ success: true, user: { id: user.id, email: user.email, role: user.role } });
+            const hashedPassword = await hashPassword(password);
+            const user = await prisma.user.create({
+                data: {
+                    email,
+                    password: hashedPassword,
+                    display_name: display_name || email.split('@')[0],
+                    role: 'USER',
+                },
+            });
+
+            await createSession(user.id, user.role);
+
+            return NextResponse.json({ success: true, user: { id: user.id, email: user.email, role: user.role } });
+        } catch (dbError) {
+            console.error('Database error in signup:', dbError);
+            if (dbError && typeof dbError === 'object' && 'code' in dbError && dbError.code === 'P2002') {
+                return NextResponse.json({ error: 'User already exists' }, { status: 400 });
+            }
+            return NextResponse.json({ error: 'Database connection failed' }, { status: 503 });
+        }
     } catch (error) {
         if (error instanceof z.ZodError) {
             return NextResponse.json({ error: error.issues }, { status: 400 });
         }
+        console.error('Signup error:', error);
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }
