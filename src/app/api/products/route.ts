@@ -62,13 +62,17 @@ export async function GET(request: Request) {
             if (validFilters.max_apr) where.rate_apr = { lte: validFilters.max_apr };
 
             const dbProducts = await prisma.product.findMany({ where });
-            const products: Product[] = dbProducts.map(p => ({
-                ...p,
-                rate_apr: p.rate_apr.toString(),
-                min_income: Number(p.min_income),
-                processing_fee_pct: p.processing_fee_pct.toString(),
-            })) as Product[];
-            return NextResponse.json(products);
+            if (dbProducts.length > 0) {
+                const products: Product[] = dbProducts.map(p => ({
+                    ...p,
+                    rate_apr: p.rate_apr.toString(),
+                    min_income: Number(p.min_income),
+                    processing_fee_pct: p.processing_fee_pct.toString(),
+                })) as Product[];
+                return NextResponse.json(products);
+            }
+            console.warn("Database is empty. Serving Mock Data.");
+            return NextResponse.json(getMockData());
         } catch (dbError) {
             console.error("Database query failed:", dbError);
             return NextResponse.json(getMockData());

@@ -9,6 +9,9 @@
     "lint": "eslint",
     "postinstall": "node scripts/postinstall.js"
   },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  },
   "dependencies": {
     "@prisma/client": "^6.1.0",
     "@radix-ui/react-avatar": "^1.1.11",

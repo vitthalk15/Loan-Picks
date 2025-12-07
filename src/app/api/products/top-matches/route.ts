@@ -22,6 +22,7 @@ export async function GET() {
                 })) as Product[];
                 return NextResponse.json(products);
             }
+            console.warn("Database is empty. Serving Mock Data.");
             throw new Error("No products in DB");
         } catch (e) {
             const sortedProducts = [...MOCK_PRODUCTS].sort((a, b) => 
