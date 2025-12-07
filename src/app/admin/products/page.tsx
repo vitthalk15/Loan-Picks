@@ -3,12 +3,21 @@ import { prisma } from '@/lib/db';
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { MOCK_PRODUCTS } from '@/lib/mock-data';
+import { Product } from '@/types';
 
 export default async function AdminProductsPage() {
-    let products = [];
+    let products: Product[] = [];
     try {
-        if (!process.env.DATABASE_URL) throw new Error("No DB");
-        products = await prisma.product.findMany({ orderBy: { createdAt: 'desc' } });
+        if (!process.env.DATABASE_URL || process.env.DATABASE_URL.includes('user:password')) {
+            throw new Error("No DB");
+        }
+        const dbProducts = await prisma.product.findMany({ orderBy: { createdAt: 'desc' } });
+        products = dbProducts.map(p => ({
+            ...p,
+            rate_apr: p.rate_apr.toString(),
+            min_income: Number(p.min_income),
+            processing_fee_pct: p.processing_fee_pct.toString(),
+        })) as Product[];
     } catch (e) {
         products = MOCK_PRODUCTS;
     }
